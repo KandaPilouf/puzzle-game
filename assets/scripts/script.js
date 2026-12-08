@@ -10,6 +10,10 @@
       const tile = document.createElement('div');
       tile.className = 'grid-tile';
       tile.textContent = num || '';
+
+      if(tile.textContent === ''){
+        tile.classList.add("is-drop-target");
+      }
       return tile;
     };
 
@@ -38,13 +42,15 @@
         (_, i) => (i + 1) % (SIZE * SIZE),
       );
 
+      // clears the grid
+      grid.replaceChildren();
+
       shuffle(tiles, SIZE);
 
       tiles.forEach((tile) => {
         grid.appendChild(createNewTile(tile));
       });
 
-      start_btn.disabled = true;
     });
   });
 
