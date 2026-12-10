@@ -8,6 +8,10 @@
     const SIZE = 4;
     const board_grid = document.querySelector(".board-grid");
     let draggedTile = null;
+    const win_board = Array.from({ length: SIZE * SIZE }, (_, i) =>
+      i + 1 === SIZE * SIZE ? "" : String(i + 1),
+    );
+    const win_message = document.querySelector(".win");
 
     const createNewTile = (num) => {
       const tile = document.createElement("div");
@@ -39,6 +43,16 @@
       }
     };
 
+    const checkWin = () => {
+      const current_grid = Array.from(board_grid.children).map(
+        (tile) => tile.textContent,
+      );
+
+      if (current_grid.join(",") === win_board.join(",")) {
+        win_message.removeAttribute("hidden");
+      }
+    };
+
     start_btn.addEventListener("click", () => {
       const tiles = Array.from(
         { length: SIZE * SIZE },
@@ -54,8 +68,6 @@
         board_grid.appendChild(createNewTile(tile));
       });
     });
-
-    
 
     board_grid.addEventListener("dragstart", (event) => {
       draggedTile = event.target.closest(".grid-tile");
@@ -73,8 +85,7 @@
       if (!target || !draggedTile) return;
 
       const cells = Array.from(board_grid.children);
-      console.log(cells);
-      
+
       const from = cells.indexOf(draggedTile);
       const to = cells.indexOf(target);
       const dist =
@@ -83,11 +94,22 @@
 
       if (dist === 1) {
         // swap content, classes and draggable so the "empty" marker moves too
-        [draggedTile.textContent, target.textContent] = [target.textContent, draggedTile.textContent];
-        [draggedTile.className, target.className] = [target.className, draggedTile.className];
-        [draggedTile.draggable, target.draggable] = [target.draggable, draggedTile.draggable];
+        [draggedTile.textContent, target.textContent] = [
+          target.textContent,
+          draggedTile.textContent,
+        ];
+        [draggedTile.className, target.className] = [
+          target.className,
+          draggedTile.className,
+        ];
+        [draggedTile.draggable, target.draggable] = [
+          target.draggable,
+          draggedTile.draggable,
+        ];
       }
       draggedTile = null;
+
+      checkWin();
     });
   });
 
