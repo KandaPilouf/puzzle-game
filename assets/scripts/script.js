@@ -49,7 +49,7 @@
       );
 
       if (current_grid.join(",") === win_board.join(",")) {
-        win_message.removeAttribute("hidden");
+        win_message.hidden = false;
       }
     };
 
@@ -61,6 +61,7 @@
 
       // clears the grid
       board_grid.replaceChildren();
+      win_message.hidden = true;
 
       shuffle(tiles, SIZE);
 
