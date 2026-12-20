@@ -3,40 +3,40 @@
  */
 (() => {
   // Wait for the DOM to be fully loaded before running the main function
-  document.addEventListener("DOMContentLoaded", () => {
-    const start_btn = document.querySelector("#btn-start");
+  document.addEventListener('DOMContentLoaded', () => {
+    const start_btn = document.querySelector('#btn-start');
     const SIZE = 4;
-    const board_grid = document.querySelector(".board-grid");
+    const board_grid = document.querySelector('.board-grid');
     let draggedTile = null;
     const win_board = Array.from({ length: SIZE * SIZE }, (_, i) =>
-      i + 1 === SIZE * SIZE ? "" : String(i + 1),
+      i + 1 === SIZE * SIZE ? '' : String(i + 1),
     );
-    const win_message = document.querySelector(".win");
+    const win_message = document.querySelector('.win');
 
     const createNewTile = (num) => {
-      const tile = document.createElement("div");
-      tile.draggable = true;
-      tile.className = "grid-tile";
-      tile.textContent = num || "";
-
-      if (tile.textContent === "") {
-        tile.classList.add("is-drop-target");
-        tile.draggable = false;
-      }
+      const tile = document.createElement('div');
+      tile.className = 'grid-tile';
+      tile.textContent = num || '';
       return tile;
     };
 
-    const shuffle = (tiles, SIZE, moves = 200) => {
+    const getNeighbours = (index) => {
+      const row = Math.floor(index / SIZE);
+      const col = index % SIZE;
+      const neighbours = [];
+
+      if (row > 0) neighbours.push(index - SIZE);
+      if (row < SIZE - 1) neighbours.push(index + SIZE);
+      if (col > 0) neighbours.push(index - 1);
+      if (col < SIZE - 1) neighbours.push(index + 1);
+
+      return neighbours;
+    };
+
+    const shuffle = (tiles, moves = 200) => {
       let empty = tiles.indexOf(0);
       for (let n = 0; n < moves; n++) {
-        const r = Math.floor(empty / SIZE),
-          c = empty % SIZE;
-        const neighbours = [];
-        if (r > 0) neighbours.push(empty - SIZE);
-        if (r < SIZE - 1) neighbours.push(empty + SIZE);
-        if (c > 0) neighbours.push(empty - 1);
-        if (c < SIZE - 1) neighbours.push(empty + 1);
-
+        const neighbours = getNeighbours(empty);
         const pick = neighbours[Math.floor(Math.random() * neighbours.length)];
         [tiles[empty], tiles[pick]] = [tiles[pick], tiles[empty]];
         empty = pick;
@@ -48,12 +48,29 @@
         (tile) => tile.textContent,
       );
 
-      if (current_grid.join(",") === win_board.join(",")) {
-        win_message.removeAttribute("hidden");
+      if (current_grid.join(',') === win_board.join(',')) {
+        win_message.removeAttribute('hidden');
       }
     };
 
-    start_btn.addEventListener("click", () => {
+    const updateDraggableTiles = () => {
+      const cells = Array.from(board_grid.children);
+      const emptyIndex = cells.findIndex((cell) => cell.textContent === '');
+      const movable = getNeighbours(emptyIndex);
+
+      cells.forEach((cell, index) => {
+        const isMovable = movable.includes(index);
+        cell.classList.toggle('is-draggable', isMovable);
+        cell.draggable = isMovable;
+      });
+    };
+
+    // small helper
+    // if the tile exists => checks if its empty
+
+    const isEmptyTile = (tile) => tile?.textContent === '';
+
+    start_btn.addEventListener('click', () => {
       const tiles = Array.from(
         { length: SIZE * SIZE },
         (_, i) => (i + 1) % (SIZE * SIZE),
@@ -62,60 +79,63 @@
       // clears the grid
       board_grid.replaceChildren();
 
-      shuffle(tiles, SIZE);
+      shuffle(tiles);
 
       tiles.forEach((tile) => {
         board_grid.appendChild(createNewTile(tile));
       });
+      updateDraggableTiles();
     });
 
-    board_grid.addEventListener("dragstart", (event) => {
-      draggedTile = event.target.closest(".grid-tile");
+    board_grid.addEventListener('dragstart', (event) => {
+      draggedTile = event.target.closest('.grid-tile');
 
       if (!draggedTile) return;
-      event.dataTransfer.setData("text/plain", ""); // Firefox needs data to start a drag
+      event.dataTransfer.setData('text/plain', ''); // Firefox needs data to start a drag
     });
 
-    board_grid.addEventListener("dragover", (event) => {
-      if (event.target.closest(".is-drop-target")) event.preventDefault();
+    board_grid.addEventListener('dragover', (event) => {
+      const tile = event.target.closest('.grid-tile');
+      if (!draggedTile || !isEmptyTile(tile)) return;
+
+      event.preventDefault(); // allow the drop
+      tile.classList.add('is-drop-target');
     });
 
-    board_grid.addEventListener("drop", (event) => {
-      const target = event.target.closest(".is-drop-target");
-      if (!target || !draggedTile) return;
+    board_grid.addEventListener('dragleave', (event) => {
+      event.target.closest('.grid-tile')?.classList.remove('is-drop-target');
+    });
+
+    board_grid.addEventListener('drop', (event) => {
+      const target = event.target.closest('.grid-tile');
+      if (!draggedTile || !isEmptyTile(target)) return;
 
       const cells = Array.from(board_grid.children);
-
       const from = cells.indexOf(draggedTile);
       const to = cells.indexOf(target);
-      const dist =
-        Math.abs(Math.floor(from / SIZE) - Math.floor(to / SIZE)) +
-        Math.abs((from % SIZE) - (to % SIZE));
 
-      if (dist === 1) {
+      if (getNeighbours(to).includes(from)) {
         // swap content, classes and draggable so the "empty" marker moves too
         [draggedTile.textContent, target.textContent] = [
           target.textContent,
           draggedTile.textContent,
         ];
-        [draggedTile.className, target.className] = [
-          target.className,
-          draggedTile.className,
-        ];
-        [draggedTile.draggable, target.draggable] = [
-          target.draggable,
-          draggedTile.draggable,
-        ];
+        updateDraggableTiles();
+        checkWin();
       }
-      draggedTile = null;
+    });
 
-      checkWin();
+    board_grid.addEventListener('dragend', () => {
+      draggedTile = null;
+      board_grid
+        .querySelector('.is-drop-target')
+        ?.classList.remove('is-drop-target');
     });
   });
 
   // Handle unmanaged errors
   window.onerror = (message, source, lineno, colno, error) => {
     console.error(message, source, lineno, colno, error);
-    alert("An error occurred, please accept our apologies.");
+    alert('An error occurred, please accept our apologies.');
   };
 })();
