@@ -100,10 +100,10 @@
 
     const updateTime = () => {
       const seconds = Math.floor((Date.now() - startedAt) / 1000);
-      const mm = String(Math.floor(seconds / 60)).padStart(2,'0');
+      const mm = String(Math.floor(seconds / 60)).padStart(2, '0');
       const ss = String(seconds % 60).padStart(2, '0');
       showTime.textContent = `${mm}:${ss}`;
-    }
+    };
 
     size_btns.forEach((btn) => {
       btn.addEventListener('click', () => {
