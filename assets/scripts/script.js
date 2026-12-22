@@ -17,6 +17,8 @@
     let win_board = makeWinBoard();
     const win_message = document.querySelector('.win');
     const play_again_btn = document.querySelector('.btn-win');
+    const showCounter = document.querySelector('.stat-moves .stat-value');
+    let movesCounter = null;
 
     const createNewTile = (num) => {
       const tile = document.createElement('div');
@@ -80,17 +82,19 @@
       board_grid.replaceChildren(...tiles.map(createNewTile));
       win_message.hidden = true;
       updateDraggableTiles();
+      movesCounter = 0;
+      showCounter.innerHTML = movesCounter;
     };
 
-    size_btns.forEach((btn) =>
+    size_btns.forEach((btn) => {
       btn.addEventListener('click', () => {
         SIZE = Number(btn.dataset.size);
         board.dataset.size = SIZE;
         board_grid.style.setProperty('--size', SIZE);
         win_board = makeWinBoard();
         starGame();
-      }),
-    );
+      });
+    });
 
     // small helper
     // if the tile exists => checks if its empty
@@ -135,6 +139,9 @@
         ];
         updateDraggableTiles();
         checkWin();
+        movesCounter += 1;
+        showCounter.innerHTML = movesCounter;
+        console.log(movesCounter);
       }
     });
 
