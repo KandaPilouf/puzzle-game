@@ -17,8 +17,13 @@
     let win_board = makeWinBoard();
     const win_message = document.querySelector('.win');
     const play_again_btn = document.querySelector('.btn-win');
+
     const showCounter = document.querySelector('.stat-moves .stat-value');
     let movesCounter = null;
+
+    const showTime = document.querySelector('.stat-time .stat-value');
+    let startedAt = null;
+    let timerId = null;
 
     const createNewTile = (num) => {
       const tile = document.createElement('div');
@@ -57,6 +62,7 @@
 
       if (current_grid.join(',') === win_board.join(',')) {
         win_message.removeAttribute('hidden');
+        clearInterval(timerId);
       }
     };
 
@@ -82,9 +88,22 @@
       board_grid.replaceChildren(...tiles.map(createNewTile));
       win_message.hidden = true;
       updateDraggableTiles();
+
       movesCounter = 0;
       showCounter.innerHTML = movesCounter;
+
+      clearInterval(timerId);
+      startedAt = Date.now();
+      showTime.textContent = '00:00';
+      timerId = setInterval(updateTime, 1000);
     };
+
+    const updateTime = () => {
+      const seconds = Math.floor((Date.now() - startedAt) / 1000);
+      const mm = String(Math.floor(seconds / 60)).padStart(2,'0');
+      const ss = String(seconds % 60).padStart(2, '0');
+      showTime.textContent = `${mm}:${ss}`;
+    }
 
     size_btns.forEach((btn) => {
       btn.addEventListener('click', () => {
