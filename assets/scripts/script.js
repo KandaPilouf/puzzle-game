@@ -5,12 +5,16 @@
   // Wait for the DOM to be fully loaded before running the main function
   document.addEventListener('DOMContentLoaded', () => {
     const start_btn = document.querySelector('#btn-start');
-    const SIZE = 4;
+    const size_btns = document.querySelectorAll('.btn-secondary[data-size]');
     const board_grid = document.querySelector('.board-grid');
+    const board = document.querySelector('.board');
+    let SIZE = Number(board.dataset.size);
     let draggedTile = null;
-    const win_board = Array.from({ length: SIZE * SIZE }, (_, i) =>
-      i + 1 === SIZE * SIZE ? '' : String(i + 1),
-    );
+    const makeWinBoard = () =>
+      Array.from({ length: SIZE * SIZE }, (_, i) =>
+        i + 1 === SIZE * SIZE ? '' : String(i + 1),
+      );
+    let win_board = makeWinBoard();
     const win_message = document.querySelector('.win');
     const play_again_btn = document.querySelector('.btn-win');
 
@@ -77,6 +81,16 @@
       win_message.hidden = true;
       updateDraggableTiles();
     };
+
+    size_btns.forEach((btn) =>
+      btn.addEventListener('click', () => {
+        SIZE = Number(btn.dataset.size);
+        board.dataset.size = SIZE;
+        board_grid.style.setProperty('--size', SIZE);
+        win_board = makeWinBoard();
+        starGame();
+      }),
+    );
 
     // small helper
     // if the tile exists => checks if its empty
